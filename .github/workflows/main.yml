@@ -15,10 +15,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Python 3.12
+      - name: Setup Python 3.12 (32-bit x86)
         uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          architecture: 'x86'
+
+      - name: Verify Python bitness
+        run: python -c "import struct; print('Python bitness:', struct.calcsize('P') * 8, 'bit')"
 
       - name: Install PyInstaller
         run: python -m pip install --upgrade pip pyinstaller
@@ -48,8 +52,8 @@ jobs:
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v1.0.0
-          name: ShieldGuard AV v1.0.0
+          tag_name: v1.0.1
+          name: ShieldGuard AV v1.0.1 (32-bit x86)
           make_latest: "true"
           fail_on_unmatched_files: true
           files: dist/ShieldGuardAV.exe
