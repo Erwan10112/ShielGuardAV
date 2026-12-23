@@ -1,0 +1,35 @@
+name: Build ShieldGuardAV Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Compile ShieldGuardAV.exe
+        run: |
+          if (Test-Path "shieldguard.ico") {
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV --icon=shieldguard.ico --add-data "shieldguard.ico;." shieldguard_av.py
+          } else {
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV shieldguard_av.py
+          }
+
+      - name: Upload ShieldGuardAV.exe Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ShieldGuardAV-Windows-EXE
+          path: dist/ShieldGuardAV.exe
