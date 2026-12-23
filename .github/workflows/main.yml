@@ -22,11 +22,19 @@ jobs:
 
       - name: Compile ShieldGuardAV.exe
         run: |
-          if (Test-Path "shieldguard.ico") {
-            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV --icon=shieldguard.ico --add-data "shieldguard.ico;." shieldguard_av.py
-          } else {
-            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV shieldguard_av.py
+          $script = Get-ChildItem -Path . -Recurse -Filter "shieldguard_av.py" -File | Select-Object -First 1
+          if (-not $script) {
+            Write-Host "ERROR: shieldguard_av.py not found! Files in repo:"
+            Get-ChildItem -Path . -Recurse -File | Where-Object { $_.FullName -notmatch '\\\.git\\' } | ForEach-Object { $_.FullName }
+            exit 1
           }
+          $icon = Get-ChildItem -Path $script.Directory.FullName -Filter "shieldguard.ico" -File | Select-Object -First 1
+          if ($icon) {
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV --icon="$($icon.FullName)" --add-data "$($icon.FullName);." "$($script.FullName)"
+          } else {
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV "$($script.FullName)"
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload ShieldGuardAV.exe Artifact
         uses: actions/upload-artifact@v7
