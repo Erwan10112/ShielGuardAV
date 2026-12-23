@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
   build-windows-exe:
     runs-on: windows-latest
@@ -30,9 +33,9 @@ jobs:
           }
           $icon = Get-ChildItem -Path $script.Directory.FullName -Filter "shieldguard.ico" -File | Select-Object -First 1
           if ($icon) {
-            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV --icon="$($icon.FullName)" --add-data "$($icon.FullName);." "$($script.FullName)"
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV --distpath "$PWD\dist" --icon="$($icon.FullName)" --add-data "$($icon.FullName);." "$($script.FullName)"
           } else {
-            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV "$($script.FullName)"
+            python -m PyInstaller --noconfirm --clean --onefile --windowed --name ShieldGuardAV --distpath "$PWD\dist" "$($script.FullName)"
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -41,3 +44,12 @@ jobs:
         with:
           name: ShieldGuardAV-Windows-EXE
           path: dist/ShieldGuardAV.exe
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v1.0.0
+          name: ShieldGuard AV v1.0.0
+          make_latest: "true"
+          fail_on_unmatched_files: true
+          files: dist/ShieldGuardAV.exe
